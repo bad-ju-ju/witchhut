@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vision | Witch Hut</title>
+    <style>
+        /* ── Design Tokens ── */
+        :root {
+            --bg-color: #FDFBF7;
+            --text-color: #000000;
+            --font-heading: 'Georgia', serif;
+            --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: 400;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ── Navigation ── */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 4rem;
+            position: sticky;
+            top: 0;
+            background: var(--bg-color);
+            z-index: 200;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+            z-index: 300;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-color);
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Mobile drawer */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            z-index: 150;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+        }
+
+        .mobile-nav.open {
+            display: flex;
+        }
+
+        .mobile-nav a {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        /* ── About Hero ── */
+        .about-hero {
+            position: relative;
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem;
+            overflow: hidden;
+        }
+
+        .about-hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('img/DSC_0374.jpg') center / cover no-repeat;
+        }
+
+        .about-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.30) 0%,
+                rgba(0,0,0,0.18) 50%,
+                rgba(0,0,0,0.48) 100%
+            );
+        }
+
+        .about-hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .about-hero h1 {
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            margin-bottom: 1rem;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .about-hero h2 {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            font-family: var(--font-body);
+            font-weight: 300;
+            color: rgba(255,255,255,0.85);
+            margin-top: 0.5rem;
+        }
+
+        /* ── Founder Split ── */
+        .founder-section {
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+            padding: 6rem 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .founder-img {
+            flex: 1;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .founder-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .founder-text {
+            flex: 1;
+        }
+
+        .founder-text h2 {
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            margin-bottom: 2rem;
+        }
+
+        .founder-text p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .sign-off {
+            margin-top: 2rem;
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+
+        /* ── Masonry Grid ── */
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            padding: 0 4rem 6rem;
+        }
+
+        .masonry-item {
+            background: #FFFFFF;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .masonry-item img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .masonry-item figcaption {
+            font-family: var(--font-heading);
+            font-size: 1.05rem;
+            color: #333;
+        }
+
+        /* ── Footer ── */
+        .site-footer {
+            padding: 6rem 2rem 2rem;
+            background: var(--text-color);
+            color: var(--bg-color);
+            text-align: center;
+        }
+
+        .site-footer h3 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin-bottom: 0.5rem;
+        }
+
+        .email-form {
+            margin: 2rem auto 4rem;
+            display: flex;
+            justify-content: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .email-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 1rem;
+            border: 1px solid #333;
+            background: transparent;
+            color: var(--bg-color);
+            border-radius: 30px 0 0 30px;
+            outline: none;
+            font-family: var(--font-body);
+        }
+
+        .email-form button {
+            padding: 1rem 1.5rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 0 30px 30px 0;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            font-family: var(--font-body);
+            white-space: nowrap;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .copyright {
+            font-size: 0.78rem;
+            color: #555;
+        }
+
+        /* ═══════════════════════════════════
+           MOBILE RESPONSIVE  ≤ 768px
+        ═══════════════════════════════════ */
+        @media (max-width: 768px) {
+
+            /* Nav */
+            .top-nav {
+                padding: 1.2rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            /* About Hero */
+            .about-hero {
+                min-height: 60vh;
+                padding: 5rem 1.5rem 4rem;
+            }
+
+            /* Founder — stack vertically */
+            .founder-section {
+                flex-direction: column;
+                gap: 2.5rem;
+                padding: 4rem 1.5rem;
+            }
+
+            .founder-img,
+            .founder-text {
+                flex: unset;
+                width: 100%;
+            }
+
+            /* Masonry — single column */
+            .masonry-grid {
+                grid-template-columns: 1fr;
+                padding: 0 1.5rem 4rem;
+                gap: 1.5rem;
+            }
+
+            .masonry-item img {
+                height: 240px;
+            }
+
+            /* Footer */
+            .site-footer {
+                padding: 4rem 1.5rem 2rem;
+            }
+
+            .footer-nav {
+                flex-direction: column;
+                align-items: center;
+                gap: 1.2rem;
+            }
+        }
+
+        /* ═══════════════════════════════════
+           TABLET  769px – 1024px
+        ═══════════════════════════════════ */
+        @media (min-width: 769px) and (max-width: 1024px) {
+
+            .top-nav {
+                padding: 1.4rem 2.5rem;
+            }
+
+            .founder-section {
+                padding: 5rem 2.5rem;
+                gap: 2.5rem;
+            }
+
+            .masonry-grid {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 0 2.5rem 5rem;
+            }
+
+            .site-footer {
+                padding: 5rem 2.5rem 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Navigation ── -->
+    <nav class="top-nav">
+        <div class="logo">Witch Hut</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#shop">The Ritual</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile drawer -->
+    <nav class="mobile-nav" id="mobileNav" aria-hidden="true">
+        <a href="index.html" onclick="closeMobileNav()">Home</a>
+        <a href="index.html#shop" onclick="closeMobileNav()">The Ritual</a>
+        <a href="#faq" onclick="closeMobileNav()">FAQ</a>
+    </nav>
+
+    <!-- ── Hero ── -->
+    <header class="about-hero">
+        <div class="about-hero-bg"></div>
+        <div class="about-hero-overlay"></div>
+        <div class="about-hero-content">
+            <h1>The Women Behind<br>the Curing Racks.</h1>
+            <h2>We don't just formulate body care; we curate a feeling.</h2>
+        </div>
+    </header>
+
+    <main>
+        <!-- ── Founder ── -->
+        <section class="founder-section">
+            <div class="founder-img">
+                <img src="img/5.png" alt="Julia, Founder">
+            </div>
+            <div class="founder-text">
+                <h2>A Fresh Page for Your Routine.</h2>
+                <p>Witch Hut was born from a desire for magic in the mundane. I was tired of plastic bottles, synthetic fillers, and artificial fragrances. I wanted a daily routine that felt like a "fresh page"—a clean, beautiful, and intentional reset.</p>
+                <p>Building this meant rejecting shortcuts. We don't use synthetic hardeners to speed up production. We use pure, food-grade ingredients and honor a slow, 28-day curing process.</p>
+                <p>We formulate specifically for compromised, sensitive barriers. From our heavy glass bottles to the rich, buttery textures of our soaps, every detail is designed to bring honest intimacy and a touch of whimsy back to your daily ritual.</p>
+                <div class="sign-off">Welcome to the Hut.<br><strong>– Julia, Founder</strong></div>
+            </div>
+        </section>
+
+        <!-- ── Masonry ── -->
+        <section class="masonry-grid">
+            <figure class="masonry-item">
+                <img src="img/DSC_0360.jpg" alt="Soap bars close-up">
+                <figcaption>The 28-Day Process.</figcaption>
+            </figure>
+            <figure class="masonry-item">
+                <img src="img/DSC_0400.jpg" alt="Products arranged on white cloth">
+                <figcaption>The Canvas.</figcaption>
+            </figure>
+            <figure class="masonry-item">
+                <img src="img/DSC_0385.jpg" alt="Ingredients and soaps flatlay">
+                <figcaption>The Ingredients.</figcaption>
+            </figure>
+        </section>
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+        <h3>Step into the magic.</h3>
+        <p>Be the first to know when a new batch finishes curing.</p>
+        <form class="email-form">
+            <input type="email" placeholder="Enter your email" required>
+            <button type="submit">Subscribe</button>
+        </form>
+        <nav class="footer-nav">
+            <a href="about.html">The Vision</a>
+            <a href="index.html#shop">The Ritual</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+        <p class="copyright">&copy; 2026 Witch Hut. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const mobileNav = document.getElementById('mobileNav');
+
+        hamburger.addEventListener('click', () => {
+            const isOpen = hamburger.classList.toggle('open');
+            mobileNav.classList.toggle('open', isOpen);
+            mobileNav.setAttribute('aria-hidden', !isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+
+        function closeMobileNav() {
+            hamburger.classList.remove('open');
+            mobileNav.classList.remove('open');
+            mobileNav.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+    </script>
+
+</body>
+
+</html>

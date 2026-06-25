@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Witch Hut | Art You Can Bathe In</title>
+    <style>
+        /* ── Design Tokens ── */
+        :root {
+            --bg-color: #FDFBF7;
+            --text-color: #000000;
+            --card-bg: #FFFFFF;
+            --font-heading: 'Georgia', serif;
+            --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: 400;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ── Navigation ── */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 4rem;
+            position: sticky;
+            top: 0;
+            background: var(--bg-color);
+            z-index: 200;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cart-icon {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+            z-index: 300;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-color);
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Mobile drawer */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            z-index: 150;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+        }
+
+        .mobile-nav.open {
+            display: flex;
+        }
+
+        .mobile-nav a {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        /* ── Hero Section ── */
+        .hero-section {
+            position: relative;
+            min-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('img/4.png') center / cover no-repeat;
+            transform: scale(1.04);
+            transition: transform 8s ease-out;
+        }
+
+        .hero-bg.loaded {
+            transform: scale(1);
+        }
+
+        .hero-overlay { display: none; }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 560px;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.72rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 0.8rem;
+        }
+
+        .hero-title {
+            font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            max-width: 420px;
+            margin: 0 auto 2rem;
+            font-size: clamp(0.82rem, 1.8vw, 0.95rem);
+            line-height: 1.7;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .cta-primary {
+            background: #ffffff;
+            color: #000000;
+            padding: 0.85rem 2.2rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            transition: opacity 0.3s, transform 0.2s;
+        }
+
+        .cta-primary:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+
+
+        /* ── Ritual Cards ── */
+        .ritual-section {
+            padding: 6rem 4rem;
+        }
+
+        .section-label {
+            text-align: center;
+            font-size: 0.78rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 3rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .interactive-card {
+            position: relative;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .top-tag {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            background: rgba(255,255,255,0.92);
+            color: #000;
+            font-size: 0.7rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            z-index: 10;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Card Default State */
+        .card-default-state {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            transition: opacity 0.45s ease;
+        }
+
+        .default-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .bottom-text {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 3rem 1.5rem 1.5rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%);
+            text-align: center;
+        }
+
+        .bottom-text h3 {
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .bottom-text p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.78);
+        }
+
+        /* Card Hover State */
+        .card-hover-state {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+            background-color: #E8E8E8;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+        }
+
+        .soap-card .card-hover-state { background-image: url('img/9.png'); }
+        .oil-card .card-hover-state  { background-image: url('img/10.png'); }
+        .hair-card .card-hover-state { background-image: url('img/1.png'); }
+
+        .interactive-card:hover .card-default-state { opacity: 0; }
+        .interactive-card:hover .card-hover-state   { opacity: 1; }
+
+        .cta-hover {
+            width: 100%;
+            background: rgba(253,251,247,0.95);
+            color: var(--text-color);
+            border: none;
+            padding: 0.9rem 1rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: var(--font-body);
+            transform: translateY(12px);
+            transition: transform 0.4s ease, background 0.3s;
+            backdrop-filter: blur(8px);
+        }
+
+        .interactive-card:hover .cta-hover { transform: translateY(0); }
+        .cta-hover:hover { background: #fff; }
+
+        /* ── Editorial Break ── */
+        .editorial-break {
+            padding: 8rem 2rem;
+            text-align: center;
+            background: #F4F2EC;
+            margin: 2rem 0;
+            border-top: 1px solid #EBE8E0;
+            border-bottom: 1px solid #EBE8E0;
+        }
+
+        .editorial-break h2 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            margin-bottom: 0.75rem;
+        }
+
+        .editorial-break p {
+            color: #555;
+            font-size: 1rem;
+        }
+
+        /* ── Reviews ── */
+        .reviews-section {
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .review-quote {
+            max-width: 680px;
+            margin: 0 auto 3rem;
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            font-family: var(--font-heading);
+            line-height: 1.6;
+            color: var(--text-color);
+        }
+
+        .review-quote cite {
+            display: block;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            font-style: normal;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #777;
+        }
+
+        /* ── Footer ── */
+        .site-footer {
+            padding: 6rem 2rem 2rem;
+            background: var(--text-color);
+            color: var(--bg-color);
+            text-align: center;
+        }
+
+        .site-footer h3 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin-bottom: 0.5rem;
+            color: var(--bg-color);
+        }
+
+        .email-form {
+            margin: 2rem auto 4rem;
+            display: flex;
+            justify-content: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .email-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 1rem;
+            border: 1px solid #333;
+            background: transparent;
+            color: var(--bg-color);
+            border-radius: 30px 0 0 30px;
+            outline: none;
+            font-family: var(--font-body);
+        }
+
+        .email-form button {
+            padding: 1rem 1.5rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 0 30px 30px 0;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            font-family: var(--font-body);
+            white-space: nowrap;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .copyright {
+            font-size: 0.78rem;
+            color: #555;
+        }
+
+        /* ═══════════════════════════════════
+           MOBILE RESPONSIVE  ≤ 768px
+        ═══════════════════════════════════ */
+        @media (max-width: 768px) {
+
+            /* Nav */
+            .top-nav {
+                padding: 1.2rem 1.5rem;
+            }
+
+            .nav-links,
+            .cart-icon {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            /* Hero */
+            .hero-section {
+                min-height: 88vh;
+                padding: 5rem 1.5rem 4rem;
+            }
+
+            .hero-scroll {
+                display: none;
+            }
+
+            /* Ritual */
+            .ritual-section {
+                padding: 4rem 1.5rem;
+            }
+
+            .grid-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .interactive-card {
+                aspect-ratio: 4/3;
+            }
+
+            /* Editorial */
+            .editorial-break {
+                padding: 5rem 1.5rem;
+            }
+
+            /* Reviews */
+            .reviews-section {
+                padding: 3.5rem 1.5rem;
+            }
+
+            /* Footer */
+            .site-footer {
+                padding: 4rem 1.5rem 2rem;
+            }
+
+            .footer-nav {
+                flex-direction: column;
+                align-items: center;
+                gap: 1.2rem;
+            }
+        }
+
+        /* ═══════════════════════════════════
+           TABLET  769px – 1024px
+        ═══════════════════════════════════ */
+        @media (min-width: 769px) and (max-width: 1024px) {
+
+            .top-nav {
+                padding: 1.4rem 2.5rem;
+            }
+
+            .ritual-section {
+                padding: 5rem 2.5rem;
+            }
+
+            .grid-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .site-footer {
+                padding: 5rem 2.5rem 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Navigation ── -->
+    <nav class="top-nav">
+        <div class="logo">Witch Hut</div>
+        <ul class="nav-links">
+            <li><a href="about.html">The Vision</a></li>
+            <li><a href="#shop">The Ritual</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <div class="cart-icon">Basket (0)</div>
+        <button class="hamburger" id="hamburger" aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile drawer -->
+    <nav class="mobile-nav" id="mobileNav" aria-hidden="true">
+        <a href="about.html" onclick="closeMobileNav()">The Vision</a>
+        <a href="#shop" onclick="closeMobileNav()">The Ritual</a>
+        <a href="#faq" onclick="closeMobileNav()">FAQ</a>
+        <a href="#" onclick="closeMobileNav()">Basket (0)</a>
+    </nav>
+
+    <!-- ── Hero ── -->
+    <header class="hero-section">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <p class="hero-eyebrow">Proudly Filipino · Radically Raw</p>
+            <h1 class="hero-title">Art you can bathe&nbsp;in.<br>Food for your skin.</h1>
+            <p class="hero-subtitle">We trade synthetic fillers and artificial fragrances for honest chemistry, visceral textures, and a 28-day wait.</p>
+            <a href="#shop"><button class="cta-primary">Shop the Ritual</button></a>
+        </div>
+        <div class="hero-scroll" aria-hidden="true">
+            <div class="hero-scroll-line"></div>
+            <span>Scroll</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- ── Product Cards ── -->
+        <section id="shop" class="ritual-section">
+            <p class="section-label">The Ritual</p>
+            <div class="grid-container">
+
+                <!-- Card 1 -->
+                <article class="interactive-card soap-card">
+                    <span class="top-tag">28-Day Cure</span>
+                    <div class="card-default-state">
+                        <img src="img/DSC_0193.jpg" alt="Harana Butter Soap" class="default-img">
+                        <div class="bottom-text">
+                            <h3>Butter Soaps</h3>
+                            <p>Rich, Raw Moisture</p>
+                        </div>
+                    </div>
+                    <div class="card-hover-state">
+                        <button class="cta-hover">Shop Soaps — ₱450</button>
+                    </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="interactive-card oil-card">
+                    <span class="top-tag">The Seal</span>
+                    <div class="card-default-state">
+                        <img src="img/1_3.png" alt="Botanical Body Oil" class="default-img">
+                        <div class="bottom-text">
+                            <h3>Botanical Oils</h3>
+                            <p>Melt into Bare Skin</p>
+                        </div>
+                    </div>
+                    <div class="card-hover-state">
+                        <button class="cta-hover">Shop Oils — ₱850</button>
+                    </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="interactive-card hair-card">
+                    <span class="top-tag">The Root</span>
+                    <div class="card-default-state">
+                        <img src="img/4.png" alt="Rosemary Hair Oil" class="default-img">
+                        <div class="bottom-text">
+                            <h3>Scalp &amp; Hair Oil</h3>
+                            <p>An Earthy Reset</p>
+                        </div>
+                    </div>
+                    <div class="card-hover-state">
+                        <button class="cta-hover">Shop Haircare — ₱700</button>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ── Editorial Break ── -->
+        <section class="editorial-break">
+            <h2>Accessible Avant-Garde.</h2>
+            <p>Blurring the lines between culinary magic and body care.</p>
+        </section>
+
+        <!-- ── Reviews ── -->
+        <section class="reviews-section">
+            <blockquote class="review-quote">
+                "I have struggled with dry patches for years. The Matcha Avocado feels like a solid lotion. It's the first time my skin hasn't felt tight coming out of the shower."
+                <cite>– M.</cite>
+            </blockquote>
+            <blockquote class="review-quote">
+                "Finally, a routine that looks as beautiful on my vanity as it feels on my skin. The Harana oil leaves a gorgeous glow without the grease."
+                <cite>– Elena</cite>
+            </blockquote>
+        </section>
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+        <h3>Step into the magic.</h3>
+        <p>Be the first to know when a new batch finishes curing.</p>
+        <form class="email-form">
+            <input type="email" placeholder="Enter your email" required>
+            <button type="submit">Subscribe</button>
+        </form>
+        <nav class="footer-nav">
+            <a href="about.html">The Vision</a>
+            <a href="#shop">The Ritual</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+        <p class="copyright">&copy; 2026 Witch Hut. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Hamburger toggle
+        const hamburger = document.getElementById('hamburger');
+        const mobileNav = document.getElementById('mobileNav');
+
+        hamburger.addEventListener('click', () => {
+            const isOpen = hamburger.classList.toggle('open');
+            mobileNav.classList.toggle('open', isOpen);
+            mobileNav.setAttribute('aria-hidden', !isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+
+        function closeMobileNav() {
+            hamburger.classList.remove('open');
+            mobileNav.classList.remove('open');
+            mobileNav.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        // Hero subtle parallax / lazy load trigger
+        const heroBg = document.getElementById('heroBg');
+        window.addEventListener('load', () => {
+            heroBg.classList.add('loaded');
+        });
+    </script>
+
+</body>
+
+</html>
